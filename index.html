@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>DE PH KOMPAKT · Beitrag kopieren</title>
+<!-- Statische Kopierseite fuer DE PH KOMPAKT. Der Beitrag steht nur im URL-Fragment (#v1.<sha16>.<base64url>),
+     das der Browser nie an den Server sendet. Die Seite laedt nichts nach und speichert nichts.
+     Kopiert wird ausdruecklich als reiner Text (navigator.clipboard.writeText), weil Android beim Kopieren aus
+     einer Anzeige Zeilenumbrueche verliert und U+00A0 in Leerzeichen wandelt (Pilot 10.12.2026). -->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#111,#e9f5ef);--em:#00a86b;--mut:light-dark(#555,#9fb8ac);--bad:#c62828}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--em);color:#fff;padding:18px max(5vw,16px)}
+h1{font-size:26px;line-height:1.1;margin:0}
+main{max-width:720px;margin:0 auto;padding:18px max(4vw,16px) 40px}
+#copy{display:block;width:100%;min-height:64px;border:0;border-radius:12px;background:var(--em);color:#fff;font:700 20px/1.2 inherit;cursor:pointer}
+#copy:disabled{background:var(--mut);cursor:not-allowed}
+#copy:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#st{min-height:1.6em;font-weight:700;margin:12px 0}
+#st.bad{color:var(--bad)}
+ol{padding-left:1.2em;margin:8px 0 16px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--mut);border-radius:8px;padding:12px;font:15px/1.5 inherit;margin:0}
+textarea{width:100%;height:160px;font:16px/1.5 inherit;border:1px solid var(--mut);border-radius:8px;padding:10px;background:var(--bg);color:var(--ink)}
+.meta{font-size:13px;color:var(--mut)}
+h2{font-size:17px;margin:22px 0 8px}
+</style></head><body>
+<header><h1>Beitrag kopieren</h1></header>
+<main>
+<button id="copy" disabled>Beitrag kopieren</button>
+<div id="st" role="status" aria-live="polite">Beitrag wird geprüft …</div>
+<ol><li>„Beitrag kopieren“ tippen.</li><li>In Facebook den Beitrag öffnen, lange tippen, <b>Einfügen</b>.</li><li>Text, Quelle und Titelbild prüfen, erst dann veröffentlichen.</li></ol>
+<h2>Vorschau</h2>
+<pre id="pv"></pre>
+<p class="meta" id="mt"></p>
+<h2>Prüffeld (optional)</h2>
+<textarea id="pz" aria-label="Eingefügten Text prüfen" placeholder="Zur Kontrolle hier einfügen."></textarea>
+<p class="meta" id="pr" role="status" aria-live="polite"></p>
+</main>
+<script>{
+const st=document.getElementById('st'),btn=document.getElementById('copy');
+const say=(t,bad)=>{st.textContent=t;st.className=bad?'bad':''};
+let T=null;
+function b64url(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
+const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
+const stats=t=>{const L=t.split('\n');return{lines:L.length,nb:L.filter(l=>l===' ').length,bs:L.filter(l=>l===' ​').length,last:L[L.length-1]}};
+async function init(){
+  const m=/^#v1\.([0-9a-f]{16})\.([A-Za-z0-9_-]+)$/.exec(location.hash);
+  if(!m){say('Kein gültiger Beitrag im Link. Bitte den Link aus der KOMPAKT-Mail vollständig öffnen.',true);return}
+  let bytes;try{bytes=b64url(m[2])}catch(e){say('Link beschädigt.',true);return}
+  if(!(window.crypto&&crypto.subtle)){say('Dieser Browser kann den Beitrag nicht prüfen. Bitte in Chrome oder Safari öffnen.',true);return}
+  const h=hex(await crypto.subtle.digest('SHA-256',bytes));
+  if(h.slice(0,16)!==m[1]){say('Prüfsumme stimmt nicht: Link unvollständig oder verändert. Bitte nicht verwenden.',true);return}
+  try{T=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch(e){say('Link beschädigt.',true);return}
+  const s=stats(T);
+  document.getElementById('pv').textContent=T.replace(/^ ​$/gm,'[Blocktrenner]').replace(/^ $/gm,'[Absatztrenner]');
+  document.getElementById('mt').textContent=[...T].length+' Zeichen, '+bytes.length+' Bytes, '+s.lines+' Zeilen, '+s.nb+'x Absatztrenner, '+s.bs+'x Blocktrenner, SHA-256 '+h;
+  btn.disabled=false;say('Beitrag geprüft. Bereit zum Kopieren.');
+}
+function fallback(t){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();return ok}
+btn.addEventListener('click',async()=>{
+  if(T===null)return;let ok=false;
+  try{await navigator.clipboard.writeText(T);ok=true}catch(e){ok=fallback(T)}
+  say(ok?'Kopiert. Jetzt in Facebook einfügen.':'Kopieren wurde vom Browser blockiert. Bitte die Seite in Chrome oder Safari öffnen.',!ok);
+});
+const pz=document.getElementById('pz'),pr=document.getElementById('pr');
+pz.addEventListener('input',()=>{const v=pz.value.replace(/\r\n/g,'\n');if(!v||T===null){pr.textContent='';return}
+  const a=stats(v),b=stats(T);
+  pr.textContent=(v===T?'Identisch mit dem Beitrag. ':'Abweichend. ')+a.lines+' Zeilen (Soll '+b.lines+'), '+a.nb+'x Absatztrenner (Soll '+b.nb+'), '+a.bs+'x Blocktrenner (Soll '+b.bs+').'});
+init().catch(()=>say('Beitrag konnte nicht gelesen werden.',true));
+}</script>
+</body></html>
