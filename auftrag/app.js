@@ -249,6 +249,7 @@
   });
 
   /* ---------- Start */
+  $('today').textContent = new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   function start() {
     if (!API) { showLogin(); say('Das Redaktionssystem ist noch nicht eingerichtet.', true); $('loginBtn').disabled = true; return; }
     var m = /^#login=([a-f0-9]{64})$/.exec(location.hash);
