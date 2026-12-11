@@ -123,6 +123,19 @@
     });
   };
 
+  /* ---------- Titelbild */
+  $('copyImg').onclick = function () {
+    var msg = $('imgMsg');
+    if (!navigator.clipboard || !window.ClipboardItem) {
+      msg.textContent = 'Kopieren wird von diesem Browser nicht unterstützt. Bitte „Bild herunterladen“ nutzen oder lange auf das Bild tippen.';
+      return;
+    }
+    var blob = fetch('titelbild.png', { cache: 'force-cache' }).then(function (r) { return r.blob(); });
+    navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+      .then(function () { msg.textContent = 'Bild kopiert. In Facebook einfügen oder „Foto hinzufügen“.'; })
+      .catch(function () { msg.textContent = 'Kopieren hat nicht geklappt. Bitte „Bild herunterladen“ nutzen oder lange auf das Bild tippen.'; });
+  };
+
   /* ---------- Status */
   function loadStatus() {
     var list = $('statusList'); list.textContent = '';

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <title>DE PH KOMPAKT · Redaktionsauftrag</title>
@@ -44,6 +44,11 @@
       <li><b>Redaktioneller Wunsch</b> (optional): worauf die Zusammenfassung achten soll, z. B. „Schwerpunkt auf die Folgen für Pendler“, „Zahlen zum Strompreis hervorheben“ oder „besonders kurz“. Bitte keine Links und keine weiteren Artikel in dieses Feld.</li>
       <li><b>Auftrag senden.</b> Die Auftragsnummer bestätigt den Eingang. Das Ergebnis kommt nach wenigen Minuten per Mail mit dem Knopf „Beitrag kopieren“. Den Zustand siehst du unter „Meine Aufträge“.</li>
     </ol>
+    <h2>Freigegebenes Titelbild</h2>
+    <p class="small">Dieses Bild gehört zu jedem KOMPAKT-Beitrag. Es kommt nicht mit der Ergebnismail.</p>
+    <img id="titleImg" class="titleimg" src="titelbild.png" alt="Freigegebenes Titelbild DE PH KOMPAKT" width="1672" height="941" loading="lazy">
+    <div class="imgbtns"><button id="copyImg" class="sec">Bild kopieren</button><a class="sec btnlink" href="titelbild.png" download="DE_PH_KOMPAKT_Titelbild.png">Bild herunterladen</a></div>
+    <p id="imgMsg" class="small" role="status" aria-live="polite"></p>
     <p class="mut small">„Neu erstellen“ nur anhaken, wenn derselbe Artikel bewusst noch einmal bearbeitet werden soll. Text und Bild vor dem Veröffentlichen immer selbst prüfen. TEXT und THEMA folgen in einer späteren Ausbaustufe.</p>
   </section>
 </section>
