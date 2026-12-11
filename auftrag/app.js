@@ -42,7 +42,11 @@
     var d = new Date(iso);
     return isNaN(d) ? iso : d.toLocaleString('de-DE', { dateStyle: 'short', timeStyle: 'short' });
   }
-  function fmtUtc(iso) { return iso ? String(iso).replace('T', ' ').replace(/(\.\d+)?Z$/, ' UTC') : '–'; }
+  function fmtUtc(v) {
+    if (!v) return '–';
+    if (/^\d+(\.\d+)?$/.test(String(v))) v = new Date(Number(v) * 1000).toISOString();   // Pi meldet Unix-Zeit
+    return String(v).replace('T', ' ').replace(/(\.\d+)?Z$/, ' UTC');
+  }
 
   function api(action, data) {
     if (!API) return Promise.resolve({ ok: false, error: 'NETWORK' });
