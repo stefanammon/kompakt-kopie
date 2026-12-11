@@ -117,6 +117,7 @@
       var rc = $('receipt'); rc.textContent = ''; rc.hidden = false;
       rc.appendChild(el('div', r.duplicate ? 'Dieser Link ist bereits beauftragt.' : 'Auftrag eingegangen.', 'ok'));
       rc.appendChild(el('div', 'Auftragsnummer: ' + r.id));
+      if (r.url && r.url !== url) rc.appendChild(el('div', 'Weiterleitung aufgelöst, verwendet wird: ' + r.url, 'small'));
       rc.appendChild(el('div', 'Das Ergebnis kommt per Mail mit dem Knopf „Beitrag kopieren“.', 'mut small'));
       if (!r.duplicate) { $('url').value = ''; $('note').value = ''; $('noteCount').textContent = '0'; $('renew').checked = false; }
     });
