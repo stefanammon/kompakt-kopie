@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>DE PH KOMPAKT · Redaktionsauftrag</title>
+<!-- DE PH Redaktionssystem, Ausbaustufe 1 (Issue #6). Statische Seite ohne Zugangsdaten und ohne Fremdskripte.
+     Sie spricht nur mit dem Backend (config.js), zeigt keine Ergebnisdaten an und speichert lokal nur die Sitzung. -->
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+<script src="app.js" defer></script>
+</head><body>
+<header><h1>Redaktionsauftrag</h1><div id="who" class="who" hidden><span id="whoMail"></span> · <button id="logout" class="link">Abmelden</button></div></header>
+<main>
+<div id="msg" role="status" aria-live="polite"></div>
+
+<section id="vLogin" hidden>
+  <p>Anmeldung mit deiner freigeschalteten Adresse. Du bekommst einen Link per Mail (15 Minuten gültig).</p>
+  <label for="email">E-Mail-Adresse</label>
+  <input id="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required>
+  <button id="loginBtn" class="main">Anmeldelink senden</button>
+</section>
+
+<nav id="tabs" hidden>
+  <button data-tab="vOrder" class="tab on">Auftrag</button><button data-tab="vStatus" class="tab">Meine Aufträge</button><button data-tab="vSettings" class="tab" id="tabSettings" hidden>Settings</button>
+</nav>
+
+<section id="vOrder" hidden>
+  <fieldset class="kinds"><legend>Auftragsart</legend><div id="kinds"></div></fieldset>
+  <label for="url">Link zum Originalartikel</label>
+  <input id="url" type="url" inputmode="url" maxlength="2000" placeholder="https://…" required>
+  <label for="note">Redaktioneller Wunsch <span class="mut">(optional, ohne Links)</span></label>
+  <textarea id="note" maxlength="1000" rows="3"></textarea>
+  <p class="mut small"><span id="noteCount">0</span>/1000</p>
+  <label class="check"><input id="renew" type="checkbox"> Neu erstellen, auch wenn dieser Link schon bearbeitet wurde</label>
+  <button id="submitBtn" class="main">Auftrag senden</button>
+  <div id="receipt" class="receipt" hidden></div>
+</section>
+
+<section id="vStatus" hidden>
+  <p class="mut small" id="piLine"></p>
+  <ul id="statusList" class="list"></ul>
+  <button id="reloadStatus" class="sec">Aktualisieren</button>
+</section>
+
+<section id="vSettings" hidden>
+  <div id="setMeta" class="box"></div>
+  <h2>Admins und Rechte</h2>
+  <div class="tablewrap"><table id="adm"><thead><tr><th>Adresse</th><th>LINK</th><th>TEXT</th><th>THEMA</th><th>Tageslimit</th><th>aktiv</th><th></th></tr></thead><tbody></tbody></table></div>
+  <p class="mut small">Neue Admins erhalten nur LINK. TEXT und THEMA sind in Ausbaustufe 1 gesperrt. Leeres Tageslimit = Standard (<span id="defLimit"></span>), 0 = pausiert.</p>
+  <button id="addRow" class="sec">Admin hinzufügen</button>
+  <label for="setMsg">Änderungsnotiz</label>
+  <input id="setMsg" maxlength="120" placeholder="z. B. Neuer Admin für Region Visayas">
+  <button id="saveBtn" class="main">Speichern</button>
+  <h2>Historie</h2>
+  <ul id="hist" class="list"></ul>
+</section>
+</main>
+</body></html>
