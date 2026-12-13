@@ -38,16 +38,23 @@
   <label for="note">Redaktioneller Wunsch <span class="mut">(optional, ohne Links)</span></label>
   <textarea id="note" maxlength="1000" rows="3"></textarea>
   <p class="mut small"><span id="noteCount">0</span>/1000</p>
+  <label class="check"><input id="optContext" type="checkbox"> Einordnung ergänzen <span class="mut">(Bedeutung und Folgen für Deutsche auf den Philippinen, ohne Meinung)</span></label>
   <label class="check"><input id="renew" type="checkbox"> Neu erstellen, auch wenn dieser Link schon bearbeitet wurde</label>
   <button id="submitBtn" class="main">Auftrag senden</button>
   <div id="receipt" class="receipt" hidden></div>
+  <fieldset id="pressBox" class="press" hidden><legend>Pressespiegel</legend>
+    <p class="mut small">Recherchiert die wichtigsten Meldungen des Tages aus den freigegebenen Feeds und schickt den Sammelbeitrag an alle Empfänger des Pressespiegels. Höchstens eine Ausgabe je Tag.</p>
+    <label class="check"><input id="pressRenew" type="checkbox"> Neue Ausgabe, auch wenn heute schon eine erstellt wurde</label>
+    <button id="pressBtn">Pressespiegel jetzt erstellen</button>
+    <div id="pressReceipt" class="receipt" hidden></div>
+  </fieldset>
   <section class="help" aria-labelledby="helpH">
     <h2 id="helpH">So funktioniert ein Auftrag</h2>
     <ol>
-      <li><b>Auftragsart LINK</b> wählen: für Übersetzung und Zusammenfassung eines Zeitungsartikels.</li>
+      <li><b>Auftragsart LINK</b> wählen: für eine eigenständig formulierte deutschsprachige Zusammenfassung eines frei zugänglichen Zeitungsartikels (keine Übersetzung, keine Artikel hinter einer Bezahlschranke).</li>
       <li>Den <b>Original-Link des Zeitungsartikels</b> in das Linkfeld kopieren. Genau ein Artikel je Auftrag. Am besten den Artikel im Browser öffnen und die Adresse aus der Adresszeile kopieren.</li>
       <li><b>Redaktioneller Wunsch</b> (optional): worauf die Zusammenfassung achten soll, z. B. „Schwerpunkt auf die Folgen für Pendler“, „Zahlen zum Strompreis hervorheben“ oder „besonders kurz“. Bitte keine Links und keine weiteren Artikel in dieses Feld.</li>
-      <li><b>Auftrag senden.</b> Die Auftragsnummer bestätigt den Eingang. Das Ergebnis kommt nach wenigen Minuten per Mail mit dem Knopf „Beitrag kopieren“. Den Zustand siehst du unter „Meine Aufträge“.</li>
+      <li><b>Auftrag senden.</b> Die Auftragsnummer bestätigt den Eingang. Das Ergebnis kommt nach wenigen Minuten per Mail mit dem Knopf „Beitrag kopieren“. Den Zustand siehst du unter „Meine Aufträge“. Vor der Veröffentlichung Text, Originalquelle und Titelbild prüfen; eine Linkvorschau mit Bild des Originalmediums entfernen.</li>
     </ol>
     <h2>Freigegebenes Titelbild</h2>
     <p class="small">Dieses Bild gehört zu jedem KOMPAKT-Beitrag. Es kommt nicht mit der Ergebnismail.</p>
@@ -67,7 +74,7 @@
 <section id="vSettings" hidden>
   <div id="setMeta" class="box"></div>
   <h2>Admins und Rechte</h2>
-  <div class="tablewrap"><table id="adm"><thead><tr><th>Adresse</th><th>LINK</th><th>TEXT</th><th>THEMA</th><th>Tageslimit</th><th>aktiv</th><th></th></tr></thead><tbody></tbody></table></div>
+  <div class="tablewrap"><table id="adm"><thead><tr><th>Adresse</th><th>LINK</th><th>TEXT</th><th>THEMA</th><th>Tageslimit</th><th>aktiv</th><th>Pressespiegel</th><th></th></tr></thead><tbody></tbody></table></div>
   <p class="mut small">Neue Admins erhalten nur LINK. TEXT und THEMA sind in Ausbaustufe 1 gesperrt. Leeres Tageslimit = Standard (<span id="defLimit"></span>), 0 = pausiert.</p>
   <button id="addRow" class="sec">Admin hinzufügen</button>
   <label for="setMsg">Änderungsnotiz</label>

@@ -88,6 +88,7 @@
       box.appendChild(l);
     });
     $('submitBtn').disabled = !me.kinds.length;
+    $('pressBox').hidden = !me.press;
     if (!me.kinds.length) say('Für deine Adresse ist derzeit keine Auftragsart freigeschaltet.', true);
   }
 
@@ -110,7 +111,8 @@
     var url = $('url').value.trim();
     if (!/^https?:\/\/\S+$/i.test(url)) { say(ERR.BAD_URL, true); return; }
     busy(b, true); say('Wird gesendet …'); $('receipt').hidden = true;
-    api('submit', { kind: kind, url: url, note: $('note').value, renew: $('renew').checked }).then(function (r) {
+    api('submit', { kind: kind, url: url, note: $('note').value, renew: $('renew').checked,
+                    options: $('optContext').checked ? ['einordnung'] : [] }).then(function (r) {
       busy(b, false);
       if (!r.ok) { say(errText(r), true); return; }
       say('');
@@ -119,7 +121,22 @@
       rc.appendChild(el('div', 'Auftragsnummer: ' + r.id));
       if (r.url && r.url !== url) rc.appendChild(el('div', 'Weiterleitung aufgelöst, verwendet wird: ' + r.url, 'small'));
       rc.appendChild(el('div', 'Das Ergebnis kommt per Mail mit dem Knopf „Beitrag kopieren“.', 'mut small'));
-      if (!r.duplicate) { $('url').value = ''; $('note').value = ''; $('noteCount').textContent = '0'; $('renew').checked = false; }
+      if (!r.duplicate) { $('url').value = ''; $('note').value = ''; $('noteCount').textContent = '0'; $('renew').checked = false; $('optContext').checked = false; }
+    });
+  };
+
+  /* ---------- Pressespiegel (Entwicklungsauftrag 04) */
+  $('pressBtn').onclick = function () {
+    var b = this; busy(b, true); say('Wird angefordert …'); $('pressReceipt').hidden = true;
+    api('press', { renew: $('pressRenew').checked }).then(function (r) {
+      busy(b, false);
+      if (!r.ok) { say(errText(r), true); return; }
+      say('');
+      var rc = $('pressReceipt'); rc.textContent = ''; rc.hidden = false;
+      rc.appendChild(el('div', r.duplicate ? 'Ein Pressespiegel ist bereits angefordert.' : 'Pressespiegel angefordert.', 'ok'));
+      rc.appendChild(el('div', 'Auftragsnummer: ' + r.id));
+      rc.appendChild(el('div', 'Das Ergebnis kommt in einigen Minuten per Mail an alle Empfänger des Pressespiegels.', 'mut small'));
+      $('pressRenew').checked = false;
     });
   };
 
@@ -172,6 +189,8 @@
     var lim = td(el('input')); lim.type = 'number'; lim.min = 0; lim.max = 100; lim.step = 1; lim.dataset.f = 'limit';
     lim.value = a.limit === null || a.limit === undefined ? '' : String(a.limit); lim.placeholder = String(settings.default_day_limit);
     var act = td(el('input')); act.type = 'checkbox'; act.dataset.f = 'active'; act.checked = a.active !== false;
+    var prs = td(el('input')); prs.type = 'checkbox'; prs.dataset.f = 'press'; prs.checked = !!a.press;
+    prs.title = 'Empfängt den täglichen Pressespiegel';
     var del = td(el('button', 'Entfernen', 'link')); del.onclick = function () { tr.remove(); };
     return tr;
   }
@@ -183,6 +202,7 @@
         kinds: Array.prototype.filter.call(tr.querySelectorAll('[data-k]'), function (c) { return c.checked; }).map(function (c) { return c.dataset.k; }),
         limit: q('[data-f=limit]').value === '' ? null : Number(q('[data-f=limit]').value),
         active: q('[data-f=active]').checked,
+        press: q('[data-f=press]').checked,
       };
     }).filter(function (a) { return a.email; });
   }
