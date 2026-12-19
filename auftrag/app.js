@@ -5,6 +5,9 @@
   var KEY = 'kompakt.session';
   var $ = function (id) { return document.getElementById(id); };
   var me = null, settings = null;
+  // Sichtbare Auftragsarten. TEXT ist seit 19.12.2026 stillgelegt und wird nicht mehr angezeigt; bestehende
+  // TEXT-Einträge in admins.txt bleiben beim Speichern der Settings unverändert erhalten (siehe row/collect).
+  var SHOWN_KINDS = ['LINK', 'THEMA'];
 
   var ERR = {
     BAD_EMAIL: 'Bitte eine gültige E-Mail-Adresse eingeben.',
@@ -80,7 +83,7 @@
 
   function renderKinds() {
     var box = $('kinds'); box.textContent = '';
-    ['LINK', 'TEXT', 'THEMA'].forEach(function (k) {
+    SHOWN_KINDS.forEach(function (k) {
       var on = me.kinds.indexOf(k) >= 0;
       var l = el('label', null, 'kind' + (on ? '' : ' off'));
       var i = el('input'); i.type = 'radio'; i.name = 'kind'; i.value = k; i.disabled = !on; i.checked = on && k === me.kinds[0];
@@ -181,7 +184,9 @@
     var td = function (node) { var c = el('td'); c.appendChild(node); tr.appendChild(c); return node; };
     var mail = td(el('input')); mail.type = 'email'; mail.value = a.email || ''; mail.maxLength = 254; mail.dataset.f = 'email';
     mail.readOnly = !!a.email;
-    ['LINK', 'TEXT', 'THEMA'].forEach(function (k) {
+    // Nicht angezeigte Arten (TEXT) unverändert mitführen, damit sie beim Speichern nicht still entfallen.
+    tr.dataset.kept = (a.kinds || []).filter(function (k) { return SHOWN_KINDS.indexOf(k) < 0; }).join(',');
+    SHOWN_KINDS.forEach(function (k) {
       var c = td(el('input')); c.type = 'checkbox'; c.dataset.k = k; c.checked = (a.kinds || []).indexOf(k) >= 0;
       var enabled = settings.enabled_kinds.indexOf(k) >= 0;
       if (!enabled) { c.disabled = true; c.title = 'In Ausbaustufe 1 gesperrt'; }
@@ -197,9 +202,11 @@
   function collect() {
     return Array.prototype.map.call(document.querySelectorAll('#adm tbody tr'), function (tr) {
       var q = function (s) { return tr.querySelector(s); };
+      var shown = Array.prototype.filter.call(tr.querySelectorAll('[data-k]'), function (c) { return c.checked; }).map(function (c) { return c.dataset.k; });
+      var kept = tr.dataset.kept ? tr.dataset.kept.split(',') : [];
       return {
         email: q('[data-f=email]').value.trim(),
-        kinds: Array.prototype.filter.call(tr.querySelectorAll('[data-k]'), function (c) { return c.checked; }).map(function (c) { return c.dataset.k; }),
+        kinds: shown.concat(kept),
         limit: q('[data-f=limit]').value === '' ? null : Number(q('[data-f=limit]').value),
         active: q('[data-f=active]').checked,
         press: q('[data-f=press]').checked,
