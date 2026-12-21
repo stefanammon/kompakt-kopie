@@ -68,14 +68,17 @@
   function busy(btn, on) { btn.disabled = on; }
 
   /* ---------- Ansichten */
+  var TITLES = { vLogin: 'Anmeldung', vOrder: 'Einzelartikel', vPress: 'PhilNews', vStatus: 'Meine Aufträge', vSettings: 'Settings' };
   function show(id) {
-    ['vLogin', 'vOrder', 'vStatus', 'vSettings'].forEach(function (v) { $(v).hidden = v !== id; });
+    ['vLogin', 'vOrder', 'vPress', 'vStatus', 'vSettings'].forEach(function (v) { $(v).hidden = v !== id; });
+    $('pageTitle').textContent = TITLES[id] || '';
     Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (t) { t.classList.toggle('on', t.dataset.tab === id); });
   }
   function showLogin() { me = null; $('who').hidden = true; $('tabs').hidden = true; show('vLogin'); }
   function showApp() {
     $('who').hidden = false; $('whoMail').textContent = me.email; $('tabs').hidden = false;
     $('tabSettings').hidden = !me.operator;
+    $('tabPress').hidden = !me.press;
     renderKinds();
     show(me.kinds.length ? 'vOrder' : (me.operator ? 'vSettings' : 'vOrder'));
     if (!me.kinds.length && me.operator) loadSettings('');
@@ -91,7 +94,6 @@
       box.appendChild(l);
     });
     $('submitBtn').disabled = !me.kinds.length;
-    $('pressBox').hidden = !me.press;
     if (!me.kinds.length) say('Für deine Adresse ist derzeit keine Auftragsart freigeschaltet.', true);
   }
 
@@ -128,7 +130,7 @@
     });
   };
 
-  /* ---------- Pressespiegel (Entwicklungsauftrag 04) */
+  /* ---------- PhilNews (Pressespiegel, Entwicklungsauftrag 04) */
   $('pressBtn').onclick = function () {
     var b = this; busy(b, true); say('Wird angefordert …'); $('pressReceipt').hidden = true;
     api('press', { renew: $('pressRenew').checked }).then(function (r) {
@@ -136,9 +138,9 @@
       if (!r.ok) { say(errText(r), true); return; }
       say('');
       var rc = $('pressReceipt'); rc.textContent = ''; rc.hidden = false;
-      rc.appendChild(el('div', r.duplicate ? 'Ein Pressespiegel ist bereits angefordert.' : 'Pressespiegel angefordert.', 'ok'));
+      rc.appendChild(el('div', r.duplicate ? 'Eine PhilNews-Ausgabe ist bereits angefordert.' : 'PhilNews-Ausgabe angefordert.', 'ok'));
       rc.appendChild(el('div', 'Auftragsnummer: ' + r.id));
-      rc.appendChild(el('div', 'Das Ergebnis kommt in einigen Minuten per Mail an alle Empfänger des Pressespiegels.', 'mut small'));
+      rc.appendChild(el('div', 'Das Ergebnis kommt in einigen Minuten per Mail an alle Empfänger von PhilNews.', 'mut small'));
       $('pressRenew').checked = false;
     });
   };
@@ -146,7 +148,7 @@
   /* ---------- Banner */
   Array.prototype.forEach.call(document.querySelectorAll('.copyImg'), function (btn) {
     btn.onclick = function () {
-      var msg = $('imgMsg');
+      var msg = btn.closest('section').querySelector('.imgMsg');
       if (!navigator.clipboard || !window.ClipboardItem) {
         msg.textContent = 'Kopieren wird von diesem Browser nicht unterstützt. Bitte „Bild herunterladen“ nutzen oder lange auf das Bild tippen.';
         return;
@@ -197,7 +199,7 @@
     lim.value = a.limit === null || a.limit === undefined ? '' : String(a.limit); lim.placeholder = String(settings.default_day_limit);
     var act = td(el('input')); act.type = 'checkbox'; act.dataset.f = 'active'; act.checked = a.active !== false;
     var prs = td(el('input')); prs.type = 'checkbox'; prs.dataset.f = 'press'; prs.checked = !!a.press;
-    prs.title = 'Empfängt den täglichen Pressespiegel';
+    prs.title = 'Darf PhilNews anfordern und empfängt die Ausgaben';
     var del = td(el('button', 'Entfernen', 'link')); del.onclick = function () { tr.remove(); };
     return tr;
   }
